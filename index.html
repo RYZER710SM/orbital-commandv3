@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Orbital Command V4</title>
+<style>
+body{margin:0;background:#020611;color:#8ff;font-family:Consolas,monospace;overflow:hidden}
+#stars{position:fixed;inset:0;background:
+radial-gradient(circle at 10% 20%,white 1px,transparent 2px),
+radial-gradient(circle at 30% 70%,white 1px,transparent 2px),
+radial-gradient(circle at 80% 25%,white 1px,transparent 2px),
+radial-gradient(circle at 60% 90%,white 1px,transparent 2px);}
+#earth{position:absolute;right:-150px;top:20px;width:360px;height:360px;border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#8ef,#046 70%);box-shadow:0 0 80px #3af;}
+.panel{position:absolute;left:20px;top:20px;width:340px;background:#081521dd;padding:15px;border:1px solid cyan;border-radius:12px}
+.bar{height:16px;background:#123;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.fill{height:100%;background:linear-gradient(90deg,#0ff,#7ff)}
+#map{position:absolute;left:400px;top:60px;display:grid;grid-template-columns:repeat(4,130px);gap:10px}
+.room{padding:30px;border:1px solid cyan;background:#0b1b2b;text-align:center;cursor:pointer;border-radius:8px}
+.damage{box-shadow:0 0 20px red;border-color:red}
+.crew{box-shadow:0 0 20px cyan}
+#log{height:220px;overflow:auto;font-size:13px}
+button{padding:8px;margin:5px;background:#122a44;color:#9ff;border:1px solid cyan}
+#alert{position:absolute;top:0;width:100%;text-align:center;font-size:28px;color:red;display:none;animation:flash 1s infinite}
+@keyframes flash{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="stars"></div><div id="earth"></div><div id="alert">🚨 RED ALERT 🚨</div>
+
+<div class="panel">
+<h2>ORBITAL COMMAND V4</h2>
+Power<div class="bar"><div id="p" class="fill"></div></div><span id="pt"></span><br>
+Oxygen<div class="bar"><div id="o" class="fill"></div></div><span id="ot"></span><br>
+Hull<div class="bar"><div id="h" class="fill"></div></div><span id="ht"></span><br>
+Temperature: <span id="tt"></span><br><br>
+<button onclick="repair()">Repair Room</button>
+<button onclick="sendCrew()">Send Crew</button>
+<button onclick="shield()">Raise Shields</button>
+<div id="log"></div>
+</div>
+
+<div id="map">
+<div class="room">⚛ Reactor</div>
+<div class="room">🫁 Life Support</div>
+<div class="room">📡 Comms</div>
+<div class="room">👨‍🚀 Quarters</div>
+<div class="room">🔬 Lab</div>
+<div class="room">🚪 Dock</div>
+<div class="room">🔋 Battery</div>
+<div class="room">🛰 Sensors</div>
+</div>
+
+<script>
+let power=100,oxy=100,hull=100,temp=22,selected=null;
+const rooms=[...document.querySelectorAll(".room")];
+const log=(m)=>document.getElementById("log").innerHTML="> "+m+"<br>"+document.getElementById("log").innerHTML;
+
+rooms.forEach(r=>r.onclick=()=>{selected=r;log("Selected "+r.innerText);});
+
+function draw(){
+p.style.width=power+"%";o.style.width=oxy+"%";h.style.width=hull+"%";
+pt.innerText=Math.round(power)+"%";ot.innerText=Math.round(oxy)+"%";ht.innerText=Math.round(hull)+"%";tt.innerText=Math.round(temp)+"°C";
+}
+
+setInterval(()=>{
+power-=0.12; oxy-=0.08; temp+=0.01;
+if(Math.random()<0.25){
+let room=rooms[Math.floor(Math.random()*rooms.length)];
+room.classList.add("damage");
+hull-=4;
+alert.style.display="block";
+let events=["Meteor impact","Electrical fire","Cooling failure","Radiation leak"];
+log("🚨 "+events[Math.floor(Math.random()*events.length)]+" in "+room.innerText);
+setTimeout(()=>alert.style.display="none",3000);
+}
+if(power<=0||oxy<=0||hull<=0){alert("MISSION FAILED");location.reload();}
+draw();
+},2000);
+
+function repair(){
+if(selected && selected.classList.contains("damage") && power>=8){
+selected.classList.remove("damage");
+power-=8; hull=Math.min(100,hull+6);
+log("🔧 Repairs completed in "+selected.innerText);
+}}
+function sendCrew(){
+if(selected){
+selected.classList.add("crew");
+setTimeout(()=>selected.classList.remove("crew"),3000);
+log("👨‍🚀 Crew dispatched to "+selected.innerText);
+}}
+function shield(){if(power>=15){power-=15;log("🛡 Shields raised for 30 seconds.");}}
+draw(); log("Station online. Orbit stable.");
+</script>
+</body>
+</html>
